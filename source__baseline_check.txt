@@ -1,0 +1,74 @@
+==========================================================================
+
+Milestone 1 - the navigation field
+  [todo] 1. field at the centre of a loop equals mu0 I / 2a
+         write it in emlab/magnetostatics.py  line 20:  def loop_segments(...)
+  [todo] 2. field along the axis matches Eq. (5.34)
+         write it in emlab/magnetostatics.py  line 20:  def loop_segments(...)
+  [todo] 3. on the axis, Bx and By vanish by symmetry
+         write it in emlab/magnetostatics.py  line 20:  def loop_segments(...)
+  [todo] 4. the coil pair gives 79.6 mT at the centre
+         write it in emlab/magnetostatics.py  line 86:  def coil_pair_field(...)
+  [todo] 5. the field is flat to about 0.05 % over +-50 mm
+         write it in emlab/magnetostatics.py  line 86:  def coil_pair_field(...)
+  [todo] 6. more segments means less error
+         write it in emlab/magnetostatics.py  line 110:  def on_axis_loop_bz(...)
+
+Milestone 2 - force and torque on the tip
+  [todo] 1. the tip magnet has a moment of 13 mA*m^2
+         write it in emlab/steering.py  line 16:  def moment_vector(...)
+  [todo] 2. the equivalent loop has the same moment as the slug
+         write it in emlab/steering.py  line 35:  def equivalent_loop(...)
+  [todo] 3. a closed loop in a uniform field feels no net force (Eq. 5.11)
+         write it in emlab/steering.py  line 35:  def equivalent_loop(...)
+  [todo] 4. the torque integral agrees with m x B (Eq. 5.20)
+         write it in emlab/steering.py  line 35:  def equivalent_loop(...)
+  [todo] 5. no torque when the magnet already points along B
+         write it in emlab/steering.py  line 35:  def equivalent_loop(...)
+  [todo] 6. a 60 degree command reaches about 30 degrees
+         write it in emlab/steering.py  line 110:  def equilibrium_tilt(...)
+
+Milestone 3 - what the field costs
+  [todo] 1. 50 m of 2 cm copper is 6.9e-4 ohm (Exercise 4-14)
+         write it in emlab/thermal.py  line 18:  def wire_resistance(...)
+  [todo] 2. 1 A at 1 m gives 2e-7 N/m (Eq. 5.41)
+         write it in emlab/thermal.py  line 90:  def force_per_length_parallel_wires(...)
+  [todo] 3. coil dissipation is about 1.45 kW
+         write it in emlab/thermal.py  line 31:  def coil_resistance(...)
+  [todo] 4. doubling the current quadruples the heat
+         write it in emlab/thermal.py  line 43:  def coil_dissipation(...)
+  [todo] 5. the coils pull together with about 690 N
+         write it in emlab/thermal.py  line 69:  def force_between_coils(...)
+  [todo] 6. force follows I^2, and the temperature rise is reported
+         write it in emlab/thermal.py  line 69:  def force_between_coils(...)
+
+Milestone 4 - current in tissue
+  [todo] 1. the harmonic mean is right
+         write it in emlab/conduction.py  line 140:  def harmonic_mean(...)
+  [todo] 2. with one conductivity, Z approaches the closed form
+         write it in emlab/conduction.py  line 329:  def solve(...)
+  [todo] 3. with the sphere on the interface, Z approaches the closed form
+         write it in emlab/conduction.py  line 329:  def solve(...)
+  [todo] 4. the power splits as sigma_myo : sigma_blood
+         write it in emlab/conduction.py  line 329:  def solve(...)
+  [todo] 5. tangential E carries across the interface (Section 4-8)
+         write it in emlab/conduction.py  line 98:  def conductivity_map(...)
+  [todo] 6. halving the cell size halves the error
+         write it in emlab/conduction.py  line 309:  def analytic_resistance(...)
+  [todo] 7. pushing the tip into tissue raises the impedance
+         write it in emlab/conduction.py  line 329:  def solve(...)
+
+Milestone 5 - the whole chain
+  [todo] 1. the whole chain runs and returns sensible numbers
+         write it in emlab/steering.py  line 110:  def equilibrium_tilt(...)
+  [todo] 2. more field means a smaller aiming error
+         write it in emlab/steering.py  line 110:  def equilibrium_tilt(...)
+  [todo] 3. deeper contact makes a bigger lesion
+         write it in emlab/conduction.py  line 329:  def solve(...)
+  [todo] 4. at the steepest command, more field buys more lesion
+         write it in emlab/steering.py  line 110:  def equilibrium_tilt(...)
+
+--------------------------------------------------------------------------
+  0 of 29 checks pass   |   29 not written yet   |   0 written but wrong
+  Keep going: open the file named in the first [todo] line.
+==========================================================================
