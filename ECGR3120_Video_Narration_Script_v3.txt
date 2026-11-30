@@ -1,0 +1,73 @@
+ECGR 3120 — REVISED VIDEO NARRATION (16 SLIDES)
+Magnetically Steered Cardiac Ablation
+Dashia Boyarskiy and Tatiana Soriano · Dr. Joy
+
+Use with the revised website deck. Pause briefly on each graph; show the Source Code page for code sections.
+The existing YouTube embed is the older walkthrough; record a new version using this script.
+
+SLIDE 01 — OPENING AND AIM
+
+Hello, I'm presenting our ECGR 3120 project, Magnetically Steered Cardiac Ablation, completed by Dashia Boyarskiy and Tatiana Soriano. We built a complete numerical system, starting with external navigation coils and ending with an electrical power-density proxy in heart muscle. We will go through the problem background, how we organized and verified the Python source, the results from each milestone, and our optional inductance extension. This is engineering simulation, not a tested clinical device.
+
+SLIDE 02 — CLINICAL AND ELECTROMAGNETIC BACKGROUND
+
+The engineering motivation has two parts: aiming and contact. A catheter must be accurately directed toward the heart wall, and its electrode must make useful contact if electrical power is to reach myocardium. Blood and heart muscle have different electrical conductivities. That means tip placement changes the path current takes and where power is dissipated. Our assignment connects magnetostatics—Biot–Savart and magnetic torque—to conduction electrostatics, where we solve for electric potential, field, current density, and Joule power. We do not model a true thermal lesion or patient-specific tissue.
+
+SLIDE 03 — END-TO-END COMPUTATIONAL PIPELINE
+
+The software pipeline begins with coil current. From that current we calculate the magnetic field, then the torque and the catheter's achieved tip angle. The difference between commanded and achieved angles determines the modeled electrode seating depth using the geometry supplied in the starter kit. With the electrode depth established, the conduction model computes impedance, myocardium power share, and a thresholded electrical power-density volume. Separately, the winding model calculates power dissipation, temperature rise, and attractive force. Milestone 5 combines those pieces to evaluate a design.
+
+SLIDE 04 — HOW WE ORGANIZED THE SOURCE CODE
+
+Let me explain what the professor can inspect on the new Source Code page. The emlab folder contains reusable physics modules: magnetostatics.py, steering.py, thermal.py, conduction.py, and geometry.py. The scripts folder contains the drivers that run each milestone and create its figures. The tests folder contains the provided checks, and check.py runs the official acceptance suite. We completed the 36 previously unimplemented function bodies in the starter interfaces, preserving the provided supporting routines and constants. The full source ZIP includes the test files and requirements. The website itself is static: it displays the real Python text, but the code must run locally in Python to reproduce results.
+
+SLIDE 05 — MILESTONE 1 FIELD AND CODE
+
+Milestone 1 is our magnetic navigation model. In emlab/magnetostatics.py, loop_segments represents each circular coil as current-carrying segments. biot_savart sums the vector contribution of each segment, and coil_pair_field combines the two coils. We checked the result against the analytical circular-loop expression instead of assuming the numeric output was right. Each Helmholtz coil has a 350 millimeter radius, and the spacing is also 350 millimeters. With 155 turns and 200 amperes per coil, the central field is about 79.642 millitesla. The field is nearly constant on the axis through the 50 millimeter working region; its sampled axial span is about 0.0469 percent.
+
+SLIDE 06 — MILESTONE 2 STEERING AND CODE
+
+Milestone 2 turns the field into catheter motion. In steering.py, moment_vector represents the magnetic dipole, torque_on_loop verifies the loop-based torque, and equilibrium_tilt finds the angle where magnetic torque and the elastic restoring torque cancel. The main equilibrium is magnetic moment times field times the sine of the angular error equals shaft stiffness times tip angle. At a commanded 60 degrees, the tip achieves about 19.4 degrees at 40 millitesla, 29.9 degrees at 80, and 40.3 degrees at 160. That undershoot tells us the shaft resists rotation. Higher magnetic field improves tracking, although we use a simplified spring model.
+
+SLIDE 07 — MILESTONE 3 COIL BUDGET AND CODE
+
+Milestone 3 asks what it costs to make that field. The functions coil_resistance and coil_dissipation calculate the copper resistance and I squared R heating. force_between_coils integrates the magnetic interaction of the two circular windings, and temperature_rise applies a simple free-convection estimate. The official baseline uses copper cross-section 162 square millimeters, 155 turns, and 200 amperes. We compute roughly 1.451 kilowatts lost per coil, 690 newtons of attraction, and approximately 260 kelvin temperature rise under the simple uncooled convection model. That last result is a serious engineering limitation: the modeled coil cannot be treated as a ready-to-build uncooled system.
+
+SLIDE 08 — MILESTONE 4 NUMERICAL IMPLEMENTATION
+
+Milestone 4 is the most computationally involved portion. In conduction.py, build_grid sets up an axisymmetric radial and axial numerical domain around a spherical electrode. conductivity_map assigns conductivity for the myocardium and blood. We impose an electrode potential and outer return boundary, then solve the finite-volume discretization of divergence of conductivity times grad V equals zero. Once V is known, we obtain electric field, current and power from it. Functions such as electrode_current, impedance, power_fraction_myocardium and lesion_volume extract the engineering metrics. The baseline uses a 25 volt electrode, 40 millimeter outer radius, and an explicitly defined electrical power-density threshold. That threshold does not mean we have simulated tissue necrosis.
+
+SLIDE 09 — MILESTONE 4 GRAPHS AND INTERPRETATION
+
+This slide shows the actual Milestone 4 outputs as four separate graphs. First, the Joule power-density map shows where electrical power concentrates near the electrode. Second, impedance changes with electrode insertion depth. Third, more power reaches the myocardium as the electrode contacts the tissue more deeply. Fourth, the thresholded electrical power-density volume rises with deeper seating. Across the modeled sweep, impedance is roughly 59 to 68 ohms, myocardium power share about 20 to 75 percent, and thresholded volume about 232 to 581 cubic millimeters. We repeated the solver with finer grids and checked numerical convergence and conservation, but these are modeled electrical results, not a heat-damage or clinical lesion prediction.
+
+SLIDE 10 — MILESTONE 5 DRIVER CODE
+
+Milestone 5 is where the independent code modules connect. The chain function in scripts/m5_system.py calls the field or steering model, uses the geometry.py seating_depth function supplied by the starter kit, and evaluates the conduction outputs and coil costs. This matters because a good magnetic field alone is not the final goal. The actual engineering objective depends on how steering error affects electrode contact and consequently tissue power distribution. We evaluated commands from 15 to 75 degrees at 40, 80 and 160 millitesla, keeping the numerical assumptions and code paths consistent.
+
+SLIDE 11 — MILESTONE 5 INTEGRATION RESULTS
+
+The integrated graphs illustrate that stronger field leads to improved seating at challenging command angles, and more of the modeled electrical thresholded volume. At the hardest tested 75 degree command, the 12-cell model gives about 257 cubic millimeters at 40 millitesla, 310.5 at 80, and 343.1 at 160. The curves are based on the starter kit's geometric contact relation, which is a modeling assumption, not a patient-specific contact measurement. The results must be interpreted together with the electrical and mechanical cost of the navigation coils.
+
+SLIDE 12 — COMPARE TRADEOFFS
+
+This is the core tradeoff. More magnetic field improves our modeled steering and thresholded volume. But for fixed coil geometry, increasing the field requires increased current. Electrical dissipation is proportional to the square of current, and attractive force also grows strongly with current. At 75 degrees, increasing from 80 to 160 millitesla gives a relatively small improvement in the proxy volume—from about 311 to 343 cubic millimeters—while coil losses and mounting load increase by about four times. We therefore do not simply choose the strongest field.
+
+SLIDE 13 — VERIFICATION
+
+Our source code is accompanied by the instructor's checks. Running the supplied checker with the implemented source yielded 29 passing acceptance checks across all five milestones: six for magnetic field, six for steering, six for thermal and force, seven for conduction, and four for integration. We also examined field discretization and finite-grid sensitivity. Passing these tests supports the correctness of the code under the supplied course model. It does not validate a real catheter, actual coil cooling hardware, or biological lesion formation. We want to be explicit about that distinction.
+
+SLIDE 14 — FINAL RECOMMENDATION
+
+Our conditional model-based recommendation is 80 millitesla, not because 80 is universally optimal, but because it is the lowest field among those evaluated that meets the illustrative 290 cubic millimeter screening target. That target was selected for engineering comparison and is not an instructor-defined clinical requirement. At that operating point, the coil pair dissipates about 2.93 kilowatts, the attractive force is about 697 newtons, and estimated free-convection temperature rise is about 263 kelvin. Those costs are substantial. Cooling, structural supports, and physical contact assumptions would have to be redesigned and validated before any real hardware proposal.
+
+SLIDE 15 — EXTRA CREDIT: INDUCTANCE
+
+As an optional extension, we also considered how quickly the coil current could change. Inductance opposes changes in current, while copper resistance causes a voltage drop proportional to current. We used the official copper area of 162 square millimeters but had to assume winding-pack dimensions because the exact construction was not supplied. Our estimated total series-aiding inductance is 40.303 millihenries. To force a linear ramp from zero to 200 amperes in 100 milliseconds, the inductive voltage is about 80.6 volts; the final resistive voltage is about 14.5 volts. The maximum required voltage is therefore about 95.1 volts, and roughly 806 joules are stored in the magnetic field. These are estimated supply and energy-handling requirements, not measured coil specifications.
+
+SLIDE 16 — CLOSING
+
+The project taught us how to translate electromagnetics into a connected numerical engineering tool. We began with vector Biot–Savart calculations, solved mechanical torque balance, calculated winding and thermal costs, modeled conduction in layered tissue, and integrated the whole system into a design comparison. We structured the work so the professor can inspect the same Python functions and tests used to generate the figures. The two main limitations are practical cooling and the absence of a thermal lesion model or experimental measurements. Thank you for reviewing our work; all reports, source files, and the verification checker are available on the website.
+
+CODE DEMONSTRATION (optional between slides 4 and 5)
+Open the Source Code tab. Show emlab/magnetostatics.py, steering.py, thermal.py, conduction.py, geometry.py, scripts/m5_system.py, tests, and check.py. Explain that the online browser reads source text and does not run it.
