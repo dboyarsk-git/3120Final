@@ -9,3 +9,6 @@ Source Code page now includes a complete text copy of every Python file embedded
 ECGR3120-Complete-Source-Code.zip retains the ORIGINAL Python package structure for running code locally. The flattened source__ files are convenient for GitHub uploads, not a substitute for the structured runnable project.
 
 The original presentation, 16 slides, reports, PDF references, bonus extension and YouTube video remain included.
+
+## Version 15
+Updated Presentation page embedded video to https://www.youtube.com/watch?v=kgmaDn6uX3M. All files remain at ZIP root.
